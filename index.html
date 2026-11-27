@@ -1,716 +1,572 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Flag Battle Live Arena</title>
-<style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  }
-  body {
-    background: linear-gradient(180deg, #060913 0%, #091124 55%, #050811 100%);
-    color: #f8fafc;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 100vh;
-    overflow: hidden;
-    padding: 10px;
-  }
-  .top-bar {
-    width: 100%;
-    max-width: 420px;
-    text-align: center;
-    position: relative;
-    padding-top: 2px;
-  }
-  #muteBtn {
-    position: absolute;
-    left: 4px;
-    top: 4px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    color: #fff;
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .cycle-label {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: #38bdf8;
-  }
-  .main-question {
-    font-size: 18px;
-    font-weight: 900;
-    color: #facc15;
-    text-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
-    margin-top: 2px;
-  }
-  .sub-hint {
-    font-size: 11px;
-    color: #94a3b8;
-    margin-top: 1px;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flag Battle — تحدي أعلام دول العالم</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  .arena-container {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    max-width: 420px;
-    min-height: 180px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  canvas {
-    max-width: 100%;
-    max-height: 100%;
-  }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-  #elimCard {
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%) translateX(20px);
-    background: rgba(10, 16, 32, 0.94);
-    border: 1.5px solid #ef4444;
-    border-radius: 10px;
-    padding: 7px 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
-    opacity: 0;
-    transition: all 0.22s ease;
-    pointer-events: none;
-    z-index: 6;
-  }
-  #elimCard.show {
-    opacity: 1;
-    transform: translateY(-50%) translateX(0);
-  }
-  .elim-flag { font-size: 26px; line-height: 1; }
-  .elim-meta { text-align: left; direction: ltr; }
-  .elim-country { font-size: 13px; font-weight: 900; color: #fff; }
-  .elim-tag { font-size: 10px; font-weight: 800; color: #f87171; }
+    .game-wrapper {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
 
-  .boards-grid {
-    width: 100%;
-    max-width: 420px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .panel {
-    background: rgba(13, 21, 38, 0.85);
-    border: 1px solid rgba(56, 189, 248, 0.22);
-    border-radius: 10px;
-    padding: 6px 8px;
-    height: 100px;
-    overflow: hidden;
-  }
-  .panel-header {
-    font-size: 10px;
-    font-weight: 900;
-    text-align: center;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-  }
-  .panel-header.red { color: #f87171; }
-  .panel-header.gold { color: #facc15; }
-  .row-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    padding: 2px 3px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  }
-  .row-left {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
 
-  .boost-box {
-    width: 100%;
-    max-width: 420px;
-    background: rgba(10, 16, 30, 0.95);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    border-radius: 11px;
-    padding: 6px 8px;
-  }
-  .boost-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: #94a3b8;
-    margin-bottom: 5px;
-  }
-  .boost-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    justify-content: center;
-    max-height: 58px;
-    overflow-y: auto;
-  }
-  .flag-btn {
-    background: #131f38;
-    border: 1px solid #293b5f;
-    border-radius: 7px;
-    padding: 3px 6px;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .flag-btn.out {
-    opacity: 0.25;
-    pointer-events: none;
-  }
+    .header h1 {
+      font-size: 2rem;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
 
-  #winOverlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 7, 15, 0.9);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 15;
-    text-align: center;
-  }
-  .win-emblem { font-size: 84px; margin-bottom: 8px; }
-  .win-heading { font-size: 26px; font-weight: 900; color: #facc15; }
-  .win-next { font-size: 13px; color: #38bdf8; margin-top: 6px; }
+    .header p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
 
-  #startGate {
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 7, 15, 0.96);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 25;
-    padding: 20px;
-    text-align: center;
-  }
-  #startGateBtn {
-    margin-top: 16px;
-    background: linear-gradient(135deg, #38bdf8, #0284c7);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 13px 28px;
-    font-size: 17px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-</style>
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    select, .btn {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    select:hover, .btn:hover {
+      border-color: #38bdf8;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .question-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .question-prompt {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .flag-display {
+      font-size: 5rem;
+      line-height: 1.2;
+      margin: 10px 0 18px;
+      user-select: none;
+    }
+
+    .target-country-name {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #38bdf8;
+      margin: 12px 0 18px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .option-btn.correct {
+      background: rgba(22, 163, 74, 0.25);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
+    .option-btn.wrong {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .feedback {
+      min-height: 28px;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .feedback.ok {
+      color: #4ade80;
+    }
+
+    .feedback.err {
+      color: #f87171;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .game-over-box {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .game-over-box h2 {
+      font-size: 1.6rem;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+
+    .game-over-box p {
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .flag-display {
+        font-size: 4rem;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="game-wrapper">
+    <div class="header">
+      <h1>🚩 Flag Battle</h1>
+      <p>اختبر معلوماتك مع أعلام دول العالم</p>
+    </div>
 
-  <div id="startGate">
-    <div style="font-size: 52px;">🌍⚡</div>
-    <div style="font-size: 22px; font-weight: 900; color: #facc15; margin-top: 8px;">FLAG BATTLE ARENA</div>
-    <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">اضغط للبدء وتفعيل صوت الاستبعاد ونطق اسم الدولة</div>
-    <button id="startGateBtn">START LIVE ARENA</button>
-  </div>
-
-  <div class="top-bar">
-    <button id="muteBtn" title="الصوت">🔊</button>
-    <div class="cycle-label" id="cycleBadge">CYCLE 1 • LIVE</div>
-    <div class="main-question">WHERE ARE YOU FROM?</div>
-    <div class="sub-hint">اكتب علم بلدك في التعليقات لدعمه</div>
-  </div>
-
-  <div class="arena-container">
-    <canvas id="gameCanvas"></canvas>
-    <div id="elimCard">
-      <div class="elim-flag" id="cardFlag">🇩🇿</div>
-      <div class="elim-meta">
-        <div class="elim-country" id="cardName">Algeria</div>
-        <div class="elim-tag">ELIMINATED!</div>
+    <div class="stats-bar">
+      <div class="stat-box">
+        <span class="stat-label">النقاط</span>
+        <span class="stat-value" id="score">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">أعلى نتيجة</span>
+        <span class="stat-value" id="highScore">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">السؤال</span>
+        <span class="stat-value" id="questionCounter">1 / 15</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">الوقت</span>
+        <span class="stat-value" id="timer">15s</span>
       </div>
     </div>
-  </div>
 
-  <div class="boards-grid">
-    <div class="panel">
-      <div class="panel-header red">✖ ELIMINATED</div>
-      <div id="elimBoard"></div>
+    <div class="controls">
+      <select id="modeSelect" aria-label="اختر نمط اللعب">
+        <option value="flag-to-name">اكتشف الدولة من العلم</option>
+        <option value="name-to-flag">اكتشف العلم من اسم الدولة</option>
+      </select>
+
+      <select id="lengthSelect" aria-label="عدد الأسئلة">
+        <option value="10">10 أسئلة</option>
+        <option value="15" selected>15 سؤالاً</option>
+        <option value="25">25 سؤالاً</option>
+      </select>
+
+      <button class="btn" id="restartBtn" type="button">إعادة البدء</button>
     </div>
-    <div class="panel">
-      <div class="panel-header gold">🏆 WIN LEADERBOARD</div>
-      <div id="winBoard"></div>
+
+    <div id="quizArea">
+      <div class="question-card">
+        <div class="question-prompt" id="questionPrompt">جاري تحميل السؤال...</div>
+        <div id="stimulusContainer"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="footer-actions">
+        <button class="btn btn-primary" id="nextBtn" type="button" style="display: none;">السؤال التالي</button>
+      </div>
+    </div>
+
+    <div id="gameOverArea" class="game-over-box" style="display: none;">
+      <h2>انتهت الجولة!</h2>
+      <p id="finalSummary"></p>
+      <button class="btn btn-primary" id="playAgainBtn" type="button">العب مرة أخرى</button>
     </div>
   </div>
 
-  <div class="boost-box">
-    <div class="boost-top">
-      <span>دعم سريع حسب التعليقات 👇</span>
-      <span id="aliveCounter">18 FLAGS</span>
-    </div>
-    <div class="boost-buttons" id="boostButtons"></div>
-  </div>
+  <script>
+    // قائمة دول العالم وأعلامها
+    const COUNTRIES = [
+      { code: "AF", flag: "🇦🇫", name: "أفغانستان" },
+      { code: "AL", flag: "🇦🇱", name: "ألبانيا" },
+      { code: "DZ", flag: "🇩🇿", name: "الجزائر" },
+      { code: "AD", flag: "🇦🇩", name: "أندورا" },
+      { code: "AO", flag: "🇦🇴", name: "أنغولا" },
+      { code: "AG", flag: "🇦🇬", name: "أنتيغوا وباربودا" },
+      { code: "AR", flag: "🇦🇷", name: "الأرجنتين" },
+      { code: "AM", flag: "🇦🇲", name: "أرمينيا" },
+      { code: "AU", flag: "🇦🇺", name: "أستراليا" },
+      { code: "AT", flag: "🇦🇹", name: "النمسا" },
+      { code: "AZ", flag: "🇦🇿", name: "أذربيجان" },
+      { code: "BS", flag: "🇧🇸", name: "الباهاما" },
+      { code: "BH", flag: "🇧🇭", name: "البحرين" },
+      { code: "BD", flag: "🇧🇩", name: "بنغلاديش" },
+      { code: "BB", flag: "🇧🇧", name: "باربادوس" },
+      { code: "BY", flag: "🇧🇾", name: "بيلاروسيا" },
+      { code: "BE", flag: "🇧🇪", name: "بلجيكا" },
+      { code: "BZ", flag: "🇧🇿", name: "بليز" },
+      { code: "BJ", flag: "🇧🇯", name: "بنين" },
+      { code: "BT", flag: "🇧🇹", name: "بوتان" },
+      { code: "BO", flag: "🇧🇴", name: "بوليفيا" },
+      { code: "BA", flag: "🇧🇦", name: "البوسنة والهرسك" },
+      { code: "BW", flag: "🇧🇼", name: "بوتسوانا" },
+      { code: "BR", flag: "🇧🇷", name: "البرازيل" },
+      { code: "BN", flag: "🇧🇳", name: "بروناي" },
+      { code: "BG", flag: "🇧🇬", name: "بلغاريا" },
+      { code: "BF", flag: "🇧🇫", name: "بوركينا فاسو" },
+      { code: "BI", flag: "🇧🇮", name: "بوروندي" },
+      { code: "CV", flag: "🇨🇻", name: "الرأس الأخضر" },
+      { code: "KH", flag: "🇰🇭", name: "كمبوديا" },
+      { code: "CM", flag: "🇨🇲", name: "الكاميرون" },
+      { code: "CA", flag: "🇨🇦", name: "كندا" },
+      { code: "CF", flag: "🇨🇫", name: "جمهورية أفريقيا الوسطى" },
+      { code: "TD", flag: "🇹🇩", name: "تشاد" },
+      { code: "CL", flag: "🇨🇱", name: "تشيلي" },
+      { code: "CN", flag: "🇨🇳", name: "الصين" },
+      { code: "CO", flag: "🇨🇴", name: "كولومبيا" },
+      { code: "KM", flag: "🇰🇲", name: "جزر القمر" },
+      { code: "CG", flag: "🇨🇬", name: "الكونغو" },
+      { code: "CD", flag: "🇨🇩", name: "الكونغو الديمقراطية" },
+      { code: "CR", flag: "🇨🇷", name: "كوستاريكا" },
+      { code: "CI", flag: "🇨🇮", name: "ساحل العاج" },
+      { code: "HR", flag: "🇭🇷", name: "كرواتيا" },
+      { code: "CU", flag: "🇨🇺", name: "كوبا" },
+      { code: "CY", flag: "🇨🇾", name: "قبرص" },
+      { code: "CZ", flag: "🇨🇿", name: "التشيك" },
+      { code: "DK", flag: "🇩🇰", name: "الدنمارك" },
+      { code: "DJ", flag: "🇩🇯", name: "جيبوتي" },
+      { code: "DM", flag: "🇩🇲", name: "دومينيكا" },
+      { code: "DO", flag: "🇩🇴", name: "جمهورية الدومينيكان" },
+      { code: "EC", flag: "🇪🇨", name: "الإكوادور" },
+      { code: "EG", flag: "🇪🇬", name: "مصر" },
+      { code: "SV", flag: "🇸🇻", name: "السلفادور" },
+      { code: "GQ", flag: "🇬🇶", name: "غينيا الاستوائية" },
+      { code: "ER", flag: "🇪🇷", name: "إريتريا" },
+      { code: "EE", flag: "🇪🇪", name: "إستونيا" },
+      { code: "SZ", flag: "🇸🇿", name: "إسواتيني" },
+      { code: "ET", flag: "🇪🇹", name: "إثيوبيا" },
+      { code: "FJ", flag: "🇫🇯", name: "فيجي" },
+      { code: "FI", flag: "🇫🇮", name: "فنلندا" },
+      { code: "FR", flag: "🇫🇷", name: "فرنسا" },
+      { code: "GA", flag: "🇬🇦", name: "الغابون" },
+      { code: "GM", flag: "🇬🇲", name: "غامبيا" },
+      { code: "GE", flag: "🇬🇪", name: "جورجيا" },
+      { code: "DE", flag: "🇩🇪", name: "ألمانيا" },
+      { code: "GH", flag: "🇬🇭", name: "غانا" },
+      { code: "GR", flag: "🇬🇷", name: "اليونان" },
+      { code: "GD", flag: "🇬🇩", name: "غرينادا" },
+      { code: "GT", flag: "🇬🇹", name: "غواتيمالا" },
+      { code: "GN", flag: "🇬🇳", name: "غينيا" },
+      { code: "GW", flag: "🇬🇼", name: "غينيا بيساو" },
+      { code: "GY", flag: "🇬🇾", name: "غيانا" },
+      { code: "HT", flag: "🇭🇹", name: "هايتي" },
+      { code: "HN", flag: "🇭🇳", name: "هندوراس" },
+      { code: "HU", flag: "🇭🇺", name: "المجر" },
+      { code: "IS", flag: "🇮🇸", name: "آيسلندا" },
+      { code: "IN", flag: "🇮🇳", name: "الهند" },
+      { code: "ID", flag: "🇮🇩", name: "إندونيسيا" },
+      { code: "IR", flag: "🇮🇷", name: "إيران" },
+      { code: "IQ", flag: "🇮🇶", name: "العراق" },
+      { code: "IE", flag: "🇮🇪", name: "أيرلندا" },
+      { code: "IT", flag: "🇮🇹", name: "إيطاليا" },
+      { code: "JM", flag: "🇯🇲", name: "جامايكا" },
+      { code: "JP", flag: "🇯🇵", name: "اليابان" },
+      { code: "JO", flag: "🇯🇴", name: "الأردن" },
+      { code: "KZ", flag: "🇰🇿", name: "كازاخستان" },
+      { code: "KE", flag: "🇰🇪", name: "كينيا" },
+      { code: "KI", flag: "🇰🇮", name: "كيريباتي" },
+      { code: "KP", flag: "🇰🇵", name: "كوريا الشمالية" },
+      { code: "KR", flag: "🇰🇷", name: "كوريا الجنوبية" },
+      { code: "KW", flag: "🇰🇼", name: "الكويت" },
+      { code: "KG", flag: "🇰🇬", name: "قيرغيزستان" },
+      { code: "LA", flag: "🇱🇦", name: "لاوس" },
+      { code: "LV", flag: "🇱🇻", name: "لاتفيا" },
+      { code: "LB", flag: "🇱🇧", name: "لبنان" },
+      { code: "LS", flag: "🇱🇸", name: "ليسوتو" },
+      { code: "LR", flag: "🇱🇷", name: "ليبيريا" },
+      { code: "LY", flag: "🇱🇾", name: "ليبيا" },
+      { code: "LI", flag: "🇱🇮", name: "ليختنشتاين" },
+      { code: "LT", flag: "🇱🇹", name: "ليتوانيا" },
+      { code: "LU", flag: "🇱🇺", name: "لوكسمبورغ" },
+      { code: "MG", flag: "🇲🇬", name: "مدغشقر" },
+      { code: "MW", flag: "🇲🇼", name: "مالاوي" },
+      { code: "MY", flag: "🇲🇾", name: "ماليزيا" },
+      { code: "MV", flag: "🇲🇻", name: "المالديف" },
+      { code: "ML", flag: "🇲🇱", name: "مالي" },
+      { code: "MT", flag: "🇲🇹", name: "مالطا" },
+      { code: "MH", flag: "🇲🇭", name: "جزر مارشال" },
+      { code: "MR", flag: "🇲🇷", name: "موريتانيا" },
+      { code: "MU", flag: "🇲🇺", name: "موريشيوس" },
+      { code: "MX", flag: "🇲🇽", name: "المكسيك" },
+      { code: "FM", flag: "🇫🇲", name: "ميكرونيزيا" },
+      { code: "MD", flag: "🇲🇩", name: "مولدوفا" },
+      { code: "MC", flag: "🇲🇨", name: "موناكو" },
+      { code: "MN", flag: "🇲🇳", name: "منغوليا" },
+      { code: "ME", flag: "🇲🇪", name: "الجبل الأسود" },
+      { code: "MA", flag: "🇲🇦", name: "المغرب" },
+      { code: "MZ", flag: "🇲🇿", name: "موزمبيق" },
+      { code: "MM", flag: "🇲🇲", name: "ميانمار" },
+      { code: "NA", flag: "🇳🇦", name: "ناميبيا" },
+      { code: "NR", flag: "🇳🇷", name: "ناورو" },
+      { code: "NP", flag: "🇳🇵", name: "نيبال" },
+      { code: "NL", flag: "🇳🇱", name: "هولندا" },
+      { code: "NZ", flag: "🇳🇿", name: "نيوزيلندا" },
+      { code: "NI", flag: "🇳🇮", name: "نيكاراغوا" },
+      { code: "NE", flag: "🇳🇪", name: "النيجر" },
+      { code: "NG", flag: "🇳🇬", name: "نيجيريا" },
+      { code: "MK", flag: "🇲🇰", name: "مقدونيا الشمالية" },
+      { code: "NO", flag: "🇳🇴", name: "النرويج" },
+      { code: "OM", flag: "🇴🇲", name: "عُمان" },
+      { code: "PK", flag: "🇵🇰", name: "باكستان" },
+      { code: "PW", flag: "🇵🇼", name: "بالاو" },
+      { code: "PS", flag: "🇵🇸", name: "فلسطين" },
+      { code: "PA", flag: "🇵🇦", name: "بنما" },
+      { code: "PG", flag: "🇵🇬", name: "بابوا غينيا الجديدة" },
+      { code: "PY", flag: "🇵🇾", name: "باراغواي" },
+      { code: "PE", flag: "🇵🇪", name: "بيرو" },
+      { code: "PH", flag: "🇵🇭", name: "الفلبين" },
+      { code: "PL", flag: "🇵🇱", name: "بولندا" },
+      { code: "PT", flag: "🇵🇹", name: "البرتغال" },
+      { code: "QA", flag: "🇶🇦", name: "قطر" },
+      { code: "RO", flag: "🇷🇴", name: "رومانيا" },
+      { code: "RU", flag: "🇷🇺", name: "روسيا" },
+      { code: "RW", flag: "🇷🇼", name: "رواندا" },
+      { code: "KN", flag: "🇰🇳", name: "سانت كيتس ونيفيس" },
+      { code: "LC", flag: "🇱🇨", name: "سانت لوسيا" },
+      { code: "VC", flag: "🇻🇨", name: "سانت فنسنت والغرينادين" },
+      { code: "WS", flag: "🇼🇸", name: "ساموا" },
+      { code: "SM", flag: "🇸🇲", name: "سان مارينو" },
+      { code: "ST", flag: "🇸🇹", name: "ساو تومي وبرينسيب" },
+      { code: "SA", flag: "🇸🇦", name: "السعودية" },
+      { code: "SN", flag: "🇸🇳", name: "السنغال" },
+      { code: "RS", flag: "🇷🇸", name: "صربيا" },
+      { code: "SC", flag: "🇸🇨", name: "سيشل" },
+      { code: "SL", flag: "🇸🇱", name: "سيراليون" },
+      { code: "SG", flag: "🇸🇬", name: "سنغافورة" },
+      { code: "SK", flag: "🇸🇰", name: "سلوفاكيا" },
+      { code: "SI", flag: "🇸🇮", name: "سلوفينيا" },
+      { code: "SB", flag: "🇸🇧", name: "جزر سليمان" },
+      { code: "SO", flag: "🇸🇴", name: "الصومال" },
+      { code: "ZA", flag: "🇿🇦", name: "جنوب أفريقيا" },
+      { code: "SS", flag: "🇸🇸", name: "جنوب السودان" },
+      { code: "ES", flag: "🇪🇸", name: "إسبانيا" },
+      { code: "LK", flag: "🇱🇰", name: "سريلانكا" },
+      { code: "SD", flag: "🇸🇩", name: "السودان" },
+      { code: "SR", flag: "🇸🇷", name: "سورينام" },
+      { code: "SE", flag: "🇸🇪", name: "السويد" },
+      { code: "CH", flag: "🇨🇭", name: "سويسرا" },
+      { code: "SY", flag: "🇸🇾", name: "سوريا" },
+      { code: "TJ", flag: "🇹🇯", name: "طاجيكستان" },
+      { code: "TZ", flag: "🇹🇿", name: "تنزانيا" },
+      { code: "TH", flag: "🇹🇭", name: "تايلاند" },
+      { code: "TL", flag: "🇹🇱", name: "تيمور الشرقية" },
+      { code: "TG", flag: "🇹🇬", name: "توغو" },
+      { code: "TO", flag: "🇹🇴", name: "تونغا" },
+      { code: "TT", flag: "🇹🇹", name: "ترينيداد وتوباغو" },
+      { code: "TN", flag: "🇹🇳", name: "تونس" },
+      { code: "TR", flag: "🇹🇷", name: "تركيا" },
+      { code: "TM", flag: "🇹🇲", name: "تركمانستان" },
+      { code: "TV", flag: "🇹🇻", name: "توفالو" },
+      { code: "UG", flag: "🇺🇬", name: "أوغندا" },
+      { code: "UA", flag: "🇺🇦", name: "أوكرانيا" },
+      { code: "AE", flag: "🇦🇪", name: "الإمارات" },
+      { code: "GB", flag: "🇬🇧", name: "المملكة المتحدة" },
+      { code: "US", flag: "🇺🇸", name: "الولايات المتحدة" },
+      { code: "UY", flag: "🇺🇾", name: "أوروغواي" },
+      { code: "UZ", flag: "🇺🇿", name: "أوزبكستان" },
+      { code: "VU", flag: "🇻🇺", name: "فانواتو" },
+      { code: "VA", flag: "🇻🇦", name: "الفاتيكان" },
+      { code: "VE", flag: "🇻🇪", name: "فنزويلا" },
+      { code: "VN", flag: "🇻🇳", name: "فيتنام" },
+      { code: "YE", flag: "🇾🇪", name: "اليمن" },
+      { code: "ZM", flag: "🇿🇲", name: "زامبيا" },
+      { code: "ZW", flag: "🇿🇼", name: "زيمبابوي" }
+    ];
 
-  <div id="winOverlay">
-    <div class="win-emblem" id="overlayFlag">🇪🇬</div>
-    <div class="win-heading" id="overlayTitle">EGYPT WINS!</div>
-    <div class="win-next">NEXT CYCLE STARTING...</div>
-  </div>
+    const QUESTION_TIME = 15;
+    const HIGH_SCORE_KEY = "flag_battle_high_score_v1";
 
-<script>
-const COUNTRIES = [
-  { id: 'EG', name: 'Egypt', arName: 'مصر', flag: '🇪🇬', wins: 0 },
-  { id: 'SA', name: 'Saudi Arabia', arName: 'السعودية', flag: '🇸🇦', wins: 0 },
-  { id: 'DZ', name: 'Algeria', arName: 'الجزائر', flag: '🇩🇿', wins: 0 },
-  { id: 'MA', name: 'Morocco', arName: 'المغرب', flag: '🇲🇦', wins: 0 },
-  { id: 'IQ', name: 'Iraq', arName: 'العراق', flag: '🇮🇶', wins: 0 },
-  { id: 'JO', name: 'Jordan', arName: 'الأردن', flag: '🇯🇴', wins: 0 },
-  { id: 'PS', name: 'Palestine', arName: 'فلسطين', flag: '🇵🇸', wins: 0 },
-  { id: 'SY', name: 'Syria', arName: 'سوريا', flag: '🇸🇾', wins: 0 },
-  { id: 'AE', name: 'UAE', arName: 'الإمارات', flag: '🇦🇪', wins: 0 },
-  { id: 'KW', name: 'Kuwait', arName: 'الكويت', flag: '🇰🇼', wins: 0 },
-  { id: 'TN', name: 'Tunisia', arName: 'تونس', flag: '🇹🇳', wins: 0 },
-  { id: 'YE', name: 'Yemen', arName: 'اليمن', flag: '🇾🇪', wins: 0 },
-  { id: 'LB', name: 'Lebanon', arName: 'لبنان', flag: '🇱🇧', wins: 0 },
-  { id: 'LY', name: 'Libya', arName: 'ليبيا', flag: '🇱🇾', wins: 0 },
-  { id: 'SD', name: 'Sudan', arName: 'السودان', flag: '🇸🇩', wins: 0 },
-  { id: 'OM', name: 'Oman', arName: 'عُمان', flag: '🇴🇲', wins: 0 },
-  { id: 'QA', name: 'Qatar', arName: 'قطر', flag: '🇶🇦', wins: 0 },
-  { id: 'BH', name: 'Bahrain', arName: 'البحرين', flag: '🇧🇭', wins: 0 }
-];
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let timeLeft = QUESTION_TIME;
+    let timerId = null;
+    let answered = false;
 
-let audioCtx = null;
-let muted = false;
-let started = false;
+    const scoreEl = document.getElementById("score");
+    const highScoreEl = document.getElementById("highScore");
+    const questionCounterEl = document.getElementById("questionCounter");
+    const timerEl = document.getElementById("timer");
+    const modeSelectEl = document.getElementById("modeSelect");
+    const lengthSelectEl = document.getElementById("lengthSelect");
+    const restartBtnEl = document.getElementById("restartBtn");
+    const quizAreaEl = document.getElementById("quizArea");
+    const gameOverAreaEl = document.getElementById("gameOverArea");
+    const questionPromptEl = document.getElementById("questionPrompt");
+    const stimulusContainerEl = document.getElementById("stimulusContainer");
+    const optionsGridEl = document.getElementById("optionsGrid");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtnEl = document.getElementById("nextBtn");
+    const finalSummaryEl = document.getElementById("finalSummary");
+    const playAgainBtnEl = document.getElementById("playAgainBtn");
 
-function ensureAudio() {
-  try {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
+    function loadHighScore() {
+      const saved = Number(localStorage.getItem(HIGH_SCORE_KEY) || "0");
+      highScoreEl.textContent = Number.isFinite(saved) ? saved : 0;
+      return Number.isFinite(saved) ? saved : 0;
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
+
+    function updateHighScore(newScore) {
+      const currentBest = loadHighScore();
+      if (newScore > currentBest) {
+        localStorage.setItem(HIGH_SCORE_KEY, String(newScore));
+        highScoreEl.textContent = newScore;
+      }
     }
-  } catch (e) {}
-}
 
-function speakText(text, rate = 1.15) {
-  if (muted || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ar-SA';
-    utter.rate = rate;
-    utter.pitch = 1.05;
-    window.speechSynthesis.speak(utter);
-  } catch (e) {}
-}
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
-function playElimEffect(country) {
-  if (muted) return;
-  ensureAudio();
-  if (audioCtx) {
-    try {
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(90, now + 0.3);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.31);
-    } catch (e) {}
-  }
-  setTimeout(() => speakText(`خروج ${country.arName}`, 1.15), 160);
-}
-
-function playBoostEffect() {
-  if (muted) return;
-  ensureAudio();
-  if (audioCtx) {
-    try {
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(480, now);
-      osc.frequency.exponentialRampToValueAtTime(900, now + 0.14);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.15);
-    } catch (e) {}
-  }
-}
-
-function playWinEffect(country) {
-  if (muted) return;
-  ensureAudio();
-  if (audioCtx) {
-    try {
-      const now = audioCtx.currentTime;
-      const freqs = [523.25, 659.25, 783.99, 1046.5];
-      freqs.forEach((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const startT = now + idx * 0.11;
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, startT);
-        gain.gain.setValueAtTime(0.18, startT);
-        gain.gain.exponentialRampToValueAtTime(0.001, startT + 0.32);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(startT);
-        osc.stop(startT + 0.33);
+    function buildQuestions(total) {
+      const pool = shuffleArray(COUNTRIES).slice(0, Math.min(total, COUNTRIES.length));
+      return pool.map((target) => {
+        const distractors = shuffleArray(
+          COUNTRIES.filter((c) => c.code !== target.code)
+        ).slice(0, 3);
+        const options = shuffleArray([target, ...distractors]);
+        return { target, options };
       });
-    } catch (e) {}
-  }
-  setTimeout(() => speakText(`فازت ${country.arName}`, 1.1), 420);
-}
-
-document.getElementById('startGateBtn').onclick = () => {
-  ensureAudio();
-  started = true;
-  document.getElementById('startGate').style.display = 'none';
-  resizeCanvasSafe();
-  initCycle();
-  renderLoop();
-};
-
-document.getElementById('muteBtn').onclick = () => {
-  muted = !muted;
-  document.getElementById('muteBtn').innerText = muted ? '🔇' : '🔊';
-  if (muted && 'speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
-};
-
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-
-let canvasSize = 260;
-let cx = 130;
-let cy = 130;
-let ringRadius = 110;
-const gapSpan = 0.46;
-let gapStart = 0;
-let cycleNum = 1;
-let flags = [];
-let eliminatedList = [];
-let activeRound = false;
-let cardTimer = null;
-
-function resizeCanvasSafe() {
-  const container = document.querySelector('.arena-container');
-  const cw = container ? container.clientWidth : window.innerWidth;
-  const ch = container ? container.clientHeight : 260;
-  const rawMin = Math.min(cw || 260, ch || 260, 365);
-  canvasSize = Math.max(160, rawMin);
-  canvas.width = canvasSize;
-  canvas.height = canvasSize;
-  cx = canvasSize / 2;
-  cy = canvasSize / 2;
-  ringRadius = Math.max(50, canvasSize * 0.43);
-}
-
-window.addEventListener('resize', resizeCanvasSafe);
-
-const bumpers = [
-  { angleOffset: 0.4, distFactor: 0.5, len: 20, rot: 0.5, rotSpeed: 0.025 },
-  { angleOffset: 2.5, distFactor: 0.54, len: 20, rot: 1.8, rotSpeed: -0.022 },
-  { angleOffset: 4.6, distFactor: 0.48, len: 20, rot: 2.9, rotSpeed: 0.028 }
-];
-
-function getBumperSegments() {
-  return bumpers.map(b => {
-    const a = b.angleOffset + gapStart * 0.35;
-    const bx = cx + Math.cos(a) * (ringRadius * b.distFactor);
-    const by = cy + Math.sin(a) * (ringRadius * b.distFactor);
-    const dx = Math.cos(b.rot) * (b.len / 2);
-    const dy = Math.sin(b.rot) * (b.len / 2);
-    return { x1: bx - dx, y1: by - dy, x2: bx + dx, y2: by + dy, radius: 3.5 };
-  });
-}
-
-function initCycle() {
-  resizeCanvasSafe();
-  activeRound = true;
-  eliminatedList = [];
-  flags = [];
-  document.getElementById('winOverlay').style.display = 'none';
-  document.getElementById('cycleBadge').innerText = `CYCLE ${cycleNum} • LIVE`;
-
-  const baseRadius = Math.max(9, Math.min(15.5, ringRadius * 0.13));
-
-  COUNTRIES.forEach((c, idx) => {
-    const theta = (idx / COUNTRIES.length) * Math.PI * 2;
-    const rDist = Math.random() * (ringRadius * 0.28);
-    const spd = 1.9 + Math.random() * 1.0;
-    const dir = Math.random() * Math.PI * 2;
-    flags.push({
-      ...c,
-      x: cx + Math.cos(theta) * rDist,
-      y: cy + Math.sin(theta) * rDist,
-      vx: Math.cos(dir) * spd,
-      vy: Math.sin(dir) * spd,
-      r: baseRadius,
-      glow: 0
-    });
-  });
-
-  renderBoostBar();
-  refreshBoards();
-}
-
-function renderBoostBar() {
-  const wrap = document.getElementById('boostButtons');
-  wrap.innerHTML = '';
-  COUNTRIES.forEach(c => {
-    const alive = flags.some(f => f.id === c.id);
-    const btn = document.createElement('button');
-    btn.className = 'flag-btn' + (alive ? '' : ' out');
-    btn.innerText = c.flag;
-    btn.title = c.name;
-    btn.onclick = () => supportFlag(c.id);
-    wrap.appendChild(btn);
-  });
-  document.getElementById('aliveCounter').innerText = `${flags.length} FLAGS`;
-}
-
-function supportFlag(id) {
-  const target = flags.find(f => f.id === id);
-  if (!target) return;
-  playBoostEffect();
-  const maxR = Math.max(14, ringRadius * 0.24);
-  target.r = Math.min(target.r + 2.2, maxR);
-  target.vx *= 1.25;
-  target.vy *= 1.25;
-  target.glow = 18;
-}
-
-function triggerElimCard(country) {
-  const card = document.getElementById('elimCard');
-  document.getElementById('cardFlag').innerText = country.flag;
-  document.getElementById('cardName').innerText = country.name;
-  card.classList.add('show');
-  clearTimeout(cardTimer);
-  cardTimer = setTimeout(() => card.classList.remove('show'), 1400);
-}
-
-function refreshBoards() {
-  const elimBox = document.getElementById('elimBoard');
-  elimBox.innerHTML = eliminatedList.slice(-4).reverse().map(c => `
-    <div class="row-item">
-      <div class="row-left">
-        <span>${c.flag}</span>
-        <span>${c.name}</span>
-      </div>
-      <span style="color:#f87171;font-size:9px;font-weight:bold;">OUT</span>
-    </div>
-  `).join('');
-
-  const topWins = [...COUNTRIES].sort((a, b) => b.wins - a.wins).slice(0, 4);
-  const winBox = document.getElementById('winBoard');
-  winBox.innerHTML = topWins.map((c, idx) => `
-    <div class="row-item">
-      <div class="row-left">
-        <span style="color:#94a3b8;">${idx + 1}</span>
-        <span>${c.flag}</span>
-        <span>${c.name}</span>
-      </div>
-      <span style="color:#facc15;font-weight:900;">${c.wins}</span>
-    </div>
-  `).join('');
-}
-
-function normAngle(a) {
-  const twoPi = Math.PI * 2;
-  return ((a % twoPi) + twoPi) % twoPi;
-}
-
-function insideGap(ang, start, end) {
-  ang = normAngle(ang);
-  start = normAngle(start);
-  end = normAngle(end);
-  if (start < end) return ang >= start && ang <= end;
-  return ang >= start || ang <= end;
-}
-
-function closestPointOnSegment(px, py, x1, y1, x2, y2) {
-  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-  if (l2 === 0) return { x: x1, y: y1 };
-  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
-  t = Math.max(0, Math.min(1, t));
-  return { x: x1 + t * (x2 - x1), y: y1 + t * (y2 - y1) };
-}
-
-function stepSimulation() {
-  if (!activeRound) return;
-
-  gapStart = normAngle(gapStart + 0.021);
-  bumpers.forEach(b => b.rot += b.rotSpeed);
-  const segments = getBumperSegments();
-
-  for (let i = flags.length - 1; i >= 0; i--) {
-    const f = flags[i];
-    f.x += f.vx;
-    f.y += f.vy;
-    if (f.glow > 0) f.glow--;
-
-    const spd = Math.hypot(f.vx, f.vy) || 1;
-    if (spd > 4.2) {
-      f.vx = (f.vx / spd) * 4.2;
-      f.vy = (f.vy / spd) * 4.2;
-    } else if (spd < 1.7) {
-      f.vx = (f.vx / spd) * 1.9;
-      f.vy = (f.vy / spd) * 1.9;
     }
 
-    segments.forEach(seg => {
-      const pt = closestPointOnSegment(f.x, f.y, seg.x1, seg.y1, seg.x2, seg.y2);
-      const dx = f.x - pt.x;
-      const dy = f.y - pt.y;
-      const d = Math.hypot(dx, dy);
-      const minD = f.r + seg.radius;
-      if (d < minD && d > 0) {
-        const nx = dx / d;
-        const ny = dy / d;
-        f.x = pt.x + nx * minD;
-        f.y = pt.y + ny * minD;
-        const vn = f.vx * nx + f.vy * ny;
-        if (vn < 0) {
-          f.vx -= 2 * vn * nx;
-          f.vy -= 2 * vn * ny;
+    function startTimer() {
+      clearInterval(timerId);
+      timeLeft = QUESTION_TIME;
+      timerEl.textContent = `${timeLeft}s`;
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          handleTimeout();
         }
-      }
-    });
-
-    const dx = f.x - cx;
-    const dy = f.y - cy;
-    const dist = Math.hypot(dx, dy);
-    const angle = Math.atan2(dy, dx);
-
-    if (dist + f.r >= ringRadius) {
-      if (insideGap(angle, gapStart, gapStart + gapSpan)) {
-        if (dist > ringRadius + f.r * 0.65) {
-          eliminatedList.push(f);
-          flags.splice(i, 1);
-
-          playElimEffect(f);
-          triggerElimCard(f);
-          renderBoostBar();
-          refreshBoards();
-
-          if (flags.length === 1) {
-            finishCycle(flags[0]);
-            return;
-          }
-        }
-      } else if (dist > 0) {
-        const nx = dx / dist;
-        const ny = dy / dist;
-        f.x = cx + nx * (ringRadius - f.r);
-        f.y = cy + ny * (ringRadius - f.r);
-        const dot = f.vx * nx + f.vy * ny;
-        f.vx -= 2 * dot * nx;
-        f.vy -= 2 * dot * ny;
-      }
-    }
-  }
-
-  for (let i = 0; i < flags.length; i++) {
-    for (let j = i + 1; j < flags.length; j++) {
-      const a = flags[i];
-      const b = flags[j];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const d = Math.hypot(dx, dy);
-      const minD = a.r + b.r;
-      if (d < minD && d > 0) {
-        const nx = dx / d;
-        const ny = dy / d;
-        const push = (minD - d) / 2;
-        a.x -= nx * push;
-        a.y -= ny * push;
-        b.x += nx * push;
-        b.y += ny * push;
-
-        const dvx = b.vx - a.vx;
-        const dvy = b.vy - a.vy;
-        const dot = dvx * nx + dvy * ny;
-        if (dot < 0) {
-          a.vx += dot * nx;
-          a.vy += dot * ny;
-          b.vx -= dot * nx;
-          b.vy -= dot * ny;
-        }
-      }
-    }
-  }
-}
-
-function finishCycle(winner) {
-  activeRound = false;
-  const entry = COUNTRIES.find(c => c.id === winner.id);
-  if (entry) entry.wins++;
-  refreshBoards();
-
-  playWinEffect(winner);
-  document.getElementById('overlayFlag').innerText = winner.flag;
-  document.getElementById('overlayTitle').innerText = `${winner.name.toUpperCase()} WINS!`;
-  document.getElementById('winOverlay').style.display = 'flex';
-
-  setTimeout(() => {
-    cycleNum++;
-    initCycle();
-  }, 4800);
-}
-
-function drawArena() {
-  if (!ctx || ringRadius <= 10) return;
-  ctx.clearRect(0, 0, canvasSize, canvasSize);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, ringRadius, gapStart + gapSpan, gapStart + Math.PI * 2);
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  ctx.shadowColor = '#0ea5e9';
-  ctx.shadowBlur = 14;
-  ctx.stroke();
-  ctx.restore();
-
-  const segments = getBumperSegments();
-  ctx.save();
-  segments.forEach(seg => {
-    ctx.beginPath();
-    ctx.moveTo(seg.x1, seg.y1);
-    ctx.lineTo(seg.x2, seg.y2);
-    ctx.strokeStyle = '#a855f7';
-    ctx.lineWidth = 5;
-    ctx.lineCap =
+      
