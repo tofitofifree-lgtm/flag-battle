@@ -48,12 +48,13 @@ footer{text-align:center;color:#627591;font-size:9px;letter-spacing:1px;padding:
 .row .rk{color:#8da3c5;width:18px}
 .row .w{margin-left:auto;color:#ffd84d}
 #prog{text-align:center;font-size:11px;color:#c6d6ef;margin:-4px 0 8px}
+.by{font-size:9px;letter-spacing:2px;color:#ffd84d;margin-top:4px;font-weight:bold}
 </style>
 </head>
 <body>
 <div class="game">
 <header class="top">
-  <div class="logo">FLAG BATTLE <span>LIVE</span></div>
+  <div><div class="logo">FLAG BATTLE <span>LIVE</span></div><div class="by">BY MAHMOUDSALAMA</div></div>
   <div class="stats">
     <div><small>COUNTRIES</small><b id="count">0</b></div>
     <div><small>ELIMINATED</small><b id="outCount">0</b></div>
@@ -78,7 +79,7 @@ footer{text-align:center;color:#627591;font-size:9px;letter-spacing:1px;padding:
   <button id="new">↻ NEW BATTLE</button>
   <button id="sound">🔊 SOUND ON</button>
 </div>
-<footer>FLAG BATTLE · COUNTRY ELIMINATION</footer>
+<footer>FLAG BATTLE · BY MAHMOUDSALAMA</footer>
 </div>
 
 <script>
@@ -243,12 +244,12 @@ function say(text,lang,voice,flush){
     if(!started&&!fell){fell=true;try{ss.cancel();}catch(e){}cloudSay(text,lang);}
   },1500);
 }
-/* نطق الخسارة: عربي لو الجهاز فيه صوت عربي، وإلا بالإنجليزي "Thailand lost" بصوت الجهاز */
+/* نطق الخروج: "Thailand eliminated" */
+const SAY_WORD="eliminated";   // غيّر الكلمة من هنا
 function speakCountry(name){
   setTimeout(()=>{
     if(!soundOn)return;
-    if(voiceAr&&AR[name])say("دولة "+AR[name]+" خسرت",voiceAr.lang,voiceAr,true);
-    else say(name+" lost","en-US",voiceEn,true);
+    say(name+" "+SAY_WORD,"en-US",voiceEn,true);
   },450);
 }
 /* 🌋 هزة أرضية مع كل خسارة */
