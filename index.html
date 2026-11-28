@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flag Battle Live</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070b15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flag Battle">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#070b15;color:#eaf2ff;font-family:Arial,sans-serif;padding:10px}
@@ -588,5 +594,6 @@ scheduleLike(LIKE_MIN+Math.random()*(LIKE_MAX-LIKE_MIN));
 resize();
 requestAnimationFrame(frame);
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
 </html>
