@@ -22,7 +22,7 @@ body{margin:0;background:#070b15;color:#eaf2ff;font-family:Arial,sans-serif;padd
 .stats small{display:block;color:#8da3c5;font-size:8px}
 .stats b{font-size:14px}
 h1{text-align:center;font-size:21px;margin:18px 5px 5px}
-.cycle{text-align:center;color:#ffd84d;font-size:11px;margin-bottom:10px}
+.cycle{text-align:center;color:#ffd84d;font-size:11px;margin-bottom:10px;font-weight:bold;letter-spacing:.5px}
 .arenaWrap{position:relative;padding:10px}
 #arena{display:block;width:100%;aspect-ratio:1;background:radial-gradient(circle,#050a16,#02050c);border-radius:50%}
 .announce{position:absolute;top:50%;right:14px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0a1220ee;border:1px solid #2a3a58;border-radius:12px;font-size:13px;font-weight:bold;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;z-index:2}
@@ -121,6 +121,56 @@ let target=null,suctionTime=0,nextElimination=3,lastFrame=0,winner=null;
 let W=0,H=0,centerX=0,centerY=0,outerR=0;
 let audioCtx=null,restartTimer=null;
 const RESTART_DELAY=10000;      // بعد الفايز بكام ملي ثانية تبدأ معركة جديدة تلقائي
+
+/* ========== 🎚️ مستويات الصعوبة (تدريجية من البداية للنهاية) ========== */
+const LEVELS=[
+  {name:"EASY",   color:"#7cff6b"},
+  {name:"MEDIUM", color:"#ffd84d"},
+  {name:"HARD",   color:"#ff9a3c"},
+  {name:"INSANE", color:"#ff4f7d"}
+];
+let level=0;
+// نسبة التقدم من 0 (البداية) إلى 1 (آخر دولتين)
+function progress(){
+  const total=balls.length;
+  if(total<=2)return 0;
+  return Math.min(1,eliminated.length/(total-2));
+}
+function levelFromProgress(p){return Math.min(LEVELS.length-1,Math.floor(p*LEVELS.length));}
+function baseSpeed(){return 48*(1+progress()*1.5);}          // السرعة الطبيعية تزيد تدريجيًا
+function shakePower(){return 130+progress()*300;}            // قوة الدفعة العشوائية
+function elimInterval(){return Math.max(1.5,3.4-progress()*1.9);}  // الوقت بين كل خروج وخروج
+function setLevelUI(){
+  const el=document.getElementById("cycle");
+  const L=LEVELS[level];
+  el.textContent="CYCLE "+cycle+" · LEVEL "+(level+1)+" · "+L.name;
+  el.style.color=L.color;
+}
+/* 🌀 كل هزة: كل الدول تاخد دفعة عشوائية باتجاه وقوة مختلفة */
+function scatterBalls(mult){
+  const P=shakePower()*(mult||1);
+  balls.forEach(b=>{
+    if(!b.alive||b.sucking)return;
+    const a=Math.random()*Math.PI*2;
+    const m=P*(.4+Math.random()*.9);
+    b.vx+=Math.cos(a)*m;
+    b.vy+=Math.sin(a)*m;
+  });
+}
+function checkLevelUp(){
+  const nl=levelFromProgress(progress());
+  if(nl>level){
+    level=nl;
+    setLevelUI();
+    const c=document.getElementById("comment");
+    c.textContent="⚡ LEVEL "+(level+1)+" · "+LEVELS[level].name+" — أسرع وأصعب!";
+    if(soundOn){beep(520,.1,"square",.07);beep(780,.12,"square",.07,.1);beep(1040,.16,"square",.07,.22);}
+    quake(true);
+    scatterBalls(1.6);
+    return true;
+  }
+  return false;
+}
 
 function resize(){
   const rect=canvas.getBoundingClientRect();
@@ -277,25 +327,27 @@ function speakWinner(name){
 function startBattle(){
   clearTimeout(restartTimer);
   balls=[];eliminated=[];confetti=[];winner=null;target=null;
-  suctionTime=0;nextElimination=3;running=true;
+  suctionTime=0;nextElimination=3;running=true;level=0;
   announce.className="announce";announce.textContent="";
   document.getElementById("status").textContent="LIVE";
-  document.getElementById("cycle").textContent="CYCLE "+cycle+" · LIVE";
+  setLevelUI();
   bars=[0,1,2,3].map(k=>({k,x1:0,y1:0,x2:0,y2:0}));updateBars();
   document.getElementById("pause").textContent="Ⅱ PAUSE";
   document.getElementById("comment").textContent="🌐 Which country's flag is yours? Tell us in the comments!";
 
   const shuffled=[...countries].sort(()=>Math.random()-.5);
   const total=Math.min(74,shuffled.length);
+  const sp0=baseSpeed();
   for(let i=0;i<total;i++){
     const angle=Math.random()*Math.PI*2;
     const dist=Math.sqrt(Math.random())*(outerR-35);
+    const va=Math.random()*Math.PI*2,vs=sp0*(.6+Math.random()*.8);
     balls.push({
       flag:shuffled[i][0],name:shuffled[i][1],
       x:centerX+Math.cos(angle)*dist,
       y:centerY+Math.sin(angle)*dist,
-      vx:(Math.random()-.5)*95,
-      vy:(Math.random()-.5)*95,
+      vx:Math.cos(va)*vs,
+      vy:Math.sin(va)*vs,
       r:Math.round(outerR*.085),alive:true,sucking:false
     });
   }
@@ -378,6 +430,8 @@ function eliminateTarget(){
 
   elimSound();
   quake(false);
+  scatterBalls(1);            // 🌀 هزة: كل الدول تتحرك حركة عشوائية
+  checkLevelUp();             // 🎚️ لو وصلنا مستوى جديد
   speakCountry(b.name);
   announce.className="announce show";
   announce.innerHTML='<span class="tf">'+b.flag+'</span><span><b>'+b.name.toUpperCase()+'</b><i>ELIMINATED!</i></span>';
@@ -444,9 +498,24 @@ function frame(ts){
   confetti=confetti.filter(p=>p.y<H+20);
 
   if(running){
-    barT+=dt;updateBars();
+    barT+=dt*(1+progress()*1.6);updateBars();   // الحواجز بتلف أسرع مع الوقت
+    const want=baseSpeed(),MAXV=520;
     balls.forEach(b=>{
       if(!b.alive||b.sucking)return;
+
+      // الدفعة العشوائية بتهدا تدريجيًا لحد السرعة الطبيعية للمستوى
+      let sp=Math.hypot(b.vx,b.vy);
+      if(sp>want){
+        const ns=sp-(sp-want)*Math.min(1,dt*1.4);
+        b.vx*=ns/sp;b.vy*=ns/sp;sp=ns;
+      }else if(sp<want*.7){
+        const ns=want*.7;
+        if(sp>0){b.vx*=ns/sp;b.vy*=ns/sp;}
+        else{const a=Math.random()*Math.PI*2;b.vx=Math.cos(a)*ns;b.vy=Math.sin(a)*ns;}
+        sp=ns;
+      }
+      if(sp>MAXV){b.vx*=MAXV/sp;b.vy*=MAXV/sp;}
+
       b.x+=b.vx*dt;b.y+=b.vy*dt;
 
       const dx=b.x-centerX,dy=b.y-centerY;
@@ -496,7 +565,7 @@ function frame(ts){
 
     if(!target&&balls.filter(b=>b.alive).length>1){
       nextElimination-=dt;
-      if(nextElimination<=0){chooseTarget();nextElimination=3.4;}
+      if(nextElimination<=0){chooseTarget();nextElimination=elimInterval();}
     }
   }
 
